@@ -59,6 +59,21 @@ describe('checkAvailability', () => {
     expect(result.reason).toContain('end it at 11:00 AM');
   });
 
+  it('does not suggest an end time that would overlap a booking (refs #4)', () => {
+    const result = check('open', 540, 661);
+    expect(result.available).toBe(false);
+    expect(result.reason).toContain('[AC2]');
+    expect(result.reason).toContain('1 minute over');
+    expect(result.reason).toContain('Shorten your request by at least 1 minute');
+    expect(result.reason).not.toContain('end it at');
+  });
+
+  it('keeps the concrete end-time suggestion when the suggested slot is free (refs #4)', () => {
+    const result = check('other', 540, 661);
+    expect(result.available).toBe(false);
+    expect(result.reason).toContain('for example end it at 11:00 AM');
+  });
+
   it('uses plural wording for a 130-minute overflow (refs #3, AI review T1)', () => {
     const result = check('other', 540, 670);
     expect(result.available).toBe(false);

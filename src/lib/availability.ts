@@ -58,10 +58,16 @@ export function checkAvailability(
   if (end - start > MAX_BOOKING_MINUTES) {
     const duration = end - start;
     const overflow = duration - MAX_BOOKING_MINUTES;
-    const suggestedEnd = minutesToLabel(start + MAX_BOOKING_MINUTES);
+    const suggestedSlotEnd = start + MAX_BOOKING_MINUTES;
+    const suggestedSlotClashes = bookings.some(
+      (b) => b.room === roomId && overlap(start, suggestedSlotEnd, b.start, b.end),
+    );
+    const suggestion = suggestedSlotClashes
+      ? `Shorten your request by at least ${overflow} ${overflow === 1 ? 'minute' : 'minutes'} and check availability again.`
+      : `Shorten the booking to at most 120 minutes, for example end it at ${minutesToLabel(suggestedSlotEnd)}.`;
     return {
       available: false,
-      reason: `[AC2] Booking exceeds the 120-minute limit: your interval is ${duration} minutes (${minutesToLabel(start)} – ${minutesToLabel(end)}), ${overflow} ${overflow === 1 ? 'minute' : 'minutes'} over. Shorten the booking to at most 120 minutes, e.g. end it at ${suggestedEnd}.`,
+      reason: `[AC2] Booking exceeds the 120-minute limit: your interval is ${duration} minutes (${minutesToLabel(start)} – ${minutesToLabel(end)}), ${overflow} ${overflow === 1 ? 'minute' : 'minutes'} over. ${suggestion}`,
     };
   }
 
