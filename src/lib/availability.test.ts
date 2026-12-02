@@ -50,6 +50,15 @@ describe('checkAvailability', () => {
     expect(result.reason).toContain('121 minutes');
   });
 
+  it('shows actionable feedback for a 121-minute request (refs #2)', () => {
+    const result = check('other', 540, 661);
+    expect(result.available).toBe(false);
+    expect(result.reason).toContain('[AC2]');
+    expect(result.reason).toContain('121 minutes');
+    expect(result.reason).toContain('1 minute over');
+    expect(result.reason).toContain('end it at 11:00 AM');
+  });
+
   it('accepts a 120-minute request', () => {
     const result = check('other', 540, 660);
     expect(result.available).toBe(true);
