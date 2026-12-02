@@ -56,7 +56,13 @@ export function checkAvailability(
 
   // AC2: max 120 minutes
   if (end - start > MAX_BOOKING_MINUTES) {
-    return { available: false, reason: `[AC2] Booking exceeds the 120-minute limit. Your interval is ${end - start} minutes (${minutesToLabel(start)} – ${minutesToLabel(end)}).` };
+    const duration = end - start;
+    const overflow = duration - MAX_BOOKING_MINUTES;
+    const suggestedEnd = minutesToLabel(start + MAX_BOOKING_MINUTES);
+    return {
+      available: false,
+      reason: `[AC2] Booking exceeds the 120-minute limit: your interval is ${duration} minutes (${minutesToLabel(start)} – ${minutesToLabel(end)}), ${overflow} ${overflow === 1 ? 'minute' : 'minutes'} over. Shorten the booking to at most 120 minutes, e.g. end it at ${suggestedEnd}.`,
+    };
   }
 
   // AC3: room blocked
